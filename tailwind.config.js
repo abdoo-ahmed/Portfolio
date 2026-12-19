@@ -1,9 +1,17 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}", "*.{js,ts,jsx,tsx,mdx}"],
+  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
-    extend: { 
+    extend: {
+      fontFamily: {
+        sans: ["Inter", "system-ui", "sans-serif"],
+        display: ["'Space Grotesk'", "Inter", "system-ui", "sans-serif"],
+      },
       keyframes: {
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-12px)" },
+        },
         twinkle: {
           "0%, 100%": { opacity: "0.3" },
           "50%": { opacity: "1" },
@@ -15,6 +23,7 @@ export default {
       },
       animation: {
         twinkle: "twinkle 3s infinite ease-in-out",
+        float: "float 6s ease-in-out infinite",
         shooting: "shooting 2s linear infinite",
       },
       colors: {
@@ -59,5 +68,4 @@ export default {
       },
     },
   },
-
-}
+};

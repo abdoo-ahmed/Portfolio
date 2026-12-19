@@ -1,330 +1,191 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
-import { FaGithub, FaLinkedin, FaFacebook, FaWhatsapp } from "react-icons/fa";
 import { FiMenu, FiX } from "react-icons/fi";
+import { navItems, profile, socials } from "../data/portfolio";
+import { socialIcons } from "./icons";
+
+const headerSocials = socials.filter((s) =>
+  ["github", "linkedin", "whatsapp", "facebook"].includes(s.id)
+);
+
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
-  const [ContactFromOpen, setContactFromOpen] = useState(false);
-  const openContactFrom = () => setContactFromOpen(true);
-  const closeContactFrom = () => setContactFromOpen(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("Home");
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Highlight the nav link of the section currently in view.
+  useEffect(() => {
+    const sections = navItems
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && setIsMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
-    <header className="absolute w-full z-50 transition-all duration-300">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        isMenuOpen
+          ? "bg-[#0b0614]/95 backdrop-blur-xl border-b border-white/10 shadow-lg shadow-black/30"
+          : scrolled
+          ? "bg-black/60 backdrop-blur-xl border-b border-white/10 shadow-lg shadow-black/30"
+          : "bg-transparent border-b border-transparent"
+      }`}
+    >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 md:h-20">
-        <motion.div
+        <motion.a
+          href="#Home"
           initial={{ x: -100, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
-          transition={{
-            duration: 1.2,
-            delay: 0.3,
-            type: "spring",
-            stiffness: 100,
-            damping: 25,
-          }}
-          className="flex items-center"
+          transition={{ duration: 1.2, delay: 0.3, type: "spring", stiffness: 100, damping: 25 }}
+          className="flex items-center gap-3"
+          aria-label={`${profile.name} — back to top`}
         >
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-r from-gray-500 to-gray-100 flex items-center justify-center text-purple-600 font-bold text-xl mr-3">
+          <span className="h-10 w-10 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white font-display font-bold text-xl shadow-lg shadow-violet-900/50">
             A
-          </div>
-          <span className="font-bold text-xl bg-gradient-to-r from-gray-300 to-gray-100 text-transparent bg-clip-text">
-            Abdelrahman Ahmed
           </span>
-        </motion.div>
+          <span className="hidden sm:inline whitespace-nowrap font-display font-bold text-lg xl:text-xl text-white">
+            {profile.name}
+          </span>
+        </motion.a>
 
-        <nav className="lg:flex hidden space-x-8">
-          {["Home", "About", "Skills", "Projects", "Experience", "Contact"].map(
-            (item, index) => (
-              <motion.a
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  delay: 0.7 + index * 0.2,
-                  type: "spring",
-                  stiffness: 100,
-                  damping: 20,
-                }}
-                key={index}
-                className="relative text-gray-800 dark:text-gray-200 hover:violet-600 dark:hover:text-violet-400 font-medium transition-colors duration-300 group"
-                href={`#${item}`}
-              >
-                {item}
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-violet-600 group-hover:w-full transiton-all duration-300"></span>
-              </motion.a>
-            )
-          )}
+        <nav aria-label="Main" className="lg:flex hidden items-center gap-1 rounded-full glass px-2 py-1.5">
+          {navItems.map((item, index) => (
+            <motion.a
+              key={item}
+              href={`#${item}`}
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.7 + index * 0.1, type: "spring", stiffness: 100, damping: 20 }}
+              aria-current={active === item ? "page" : undefined}
+              className={`relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-300 ${
+                active === item ? "text-white" : "text-gray-300 hover:text-white"
+              }`}
+            >
+              {active === item && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 -z-10 rounded-full bg-violet-600/70"
+                  transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                />
+              )}
+              {item}
+            </motion.a>
+          ))}
         </nav>
 
-
-
-        <div className="md:flex hidden items-center space-x-4">
+        <div className="lg:flex hidden items-center gap-4">
+          {headerSocials.map((s, i) => {
+            const Icon = socialIcons[s.id];
+            return (
+              <motion.a
+                key={s.id}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.label}
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 1.3 + i * 0.08, type: "spring", stiffness: 100, damping: 20 }}
+                className="hidden xl:block text-gray-300 hover:text-violet-300 transition-colors duration-300"
+              >
+                <Icon className="w-5 h-5" />
+              </motion.a>
+            );
+          })}
           <motion.a
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{
-              delay: 1.3,
-              duration: 0.8,
-              type: "spring",
-              stiffness: 100,
-              damping: 20,
-            }}
-            className="text-gray-700 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-400 transition-colors duration-300"
-            target="_blank"
-            href="https://github.com/abdoo-ahmed"
-          >
-            <FaGithub className="w-5 h-5" />
-          </motion.a>
-          <motion.a
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{
-              delay: 1.3,
-              duration: 0.8,
-              type: "spring",
-              stiffness: 100,
-              damping: 20,
-            }}
-            className="text-gray-700 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-400 transition-colors duration-300"
-            target="_blank"
-            href="https://www.facebook.com/abd.elrahman.ahmed.271204"
-          >
-            <FaFacebook className="w-5 h-5" />
-          </motion.a>
-
-          <motion.a
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{
-              delay: 1.3,
-              duration: 0.8,
-              type: "spring",
-              stiffness: 100,
-              damping: 20,
-            }}
-            className="text-gray-700 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-400 transition-colors duration-300"
-            target="_blank"
-            href="https://wa.me/201227955020"
-          >
-            <FaWhatsapp className="w-6 h-6" />
-          </motion.a>
-
-          <motion.a
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{
-              delay: 1.3,
-              duration: 0.8,
-              type: "spring",
-              stiffness: 100,
-              damping: 20,
-            }}
-            className="text-gray-700 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-400 transition-colors duration-300"
-            target="_blank"
-            href="https://www.linkedin.com/in/abdo-ahmed-96532a2ab/"
-          >
-            <FaLinkedin className="w-5 h-5" />
-          </motion.a>
-
-          <motion.button
-            onClick={openContactFrom}
+            href="#Contact"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{
-              duration: 0.8,
-              delay: 1.6,
-              type: "spring",
-              stiffness: 100,
-              damping: 15,
-            }}
-            className="ml-4 px-4 py-2 rounded-xl bg-gradient-to-r from-gray-400 to-gray-100 text-violet-700 font-bold hover:from-violet-700 hover:to-purple-700 hover:text-white transition-colors duration-500"
+            transition={{ duration: 0.8, delay: 1.6, type: "spring", stiffness: 100, damping: 15 }}
+            className="ml-2 whitespace-nowrap rounded-full bg-white px-5 py-2 text-sm font-bold text-violet-700 transition-all duration-300 hover:bg-violet-600 hover:text-white hover:shadow-[0_0_25px_rgba(139,92,246,0.6)]"
           >
             Hire Me
-          </motion.button>
+          </motion.a>
         </div>
 
-
-
-        <div className="md:hidden flex items-center">
-          <motion.button
-            whileTap={{ scale: 0.7 }}
-            onClick={toggleMenu}
-            className="text-gray-300 dark:text-gray-200"
-          >
-            {isMenuOpen ? (
-              <FiX className="w-6 h-6" />
-            ) : (
-              <FiMenu className="w-6 h-6" />
-            )}
-          </motion.button>
-        </div>
+        <motion.button
+          whileTap={{ scale: 0.8 }}
+          onClick={() => setIsMenuOpen((o) => !o)}
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
+          className="lg:hidden rounded-lg p-2 text-gray-200 hover:bg-white/10"
+        >
+          {isMenuOpen ? <FiX className="w-6 h-6" /> : <FiMenu className="w-6 h-6" />}
+        </motion.button>
       </div>
 
-
-      <motion.div
-        initial={{ height: 0, opacity: 0 }}
-        animate={{
-          height: isMenuOpen ? "auto" : 0,
-          opacity: isMenuOpen ? 1 : 0,
-        }}
-        transition={{ duration: 0.5, ease: "easeInOut" }}
-        className="md-hidden overflow-hidden bg-white dark:bg-gray-900 shadow-lg px-4 py-5 space-y-5"
-      >
-        <nav className="flex flex-col space-y-3">
-          {["Home", "About", "Skills", "Projects", "Experience", "Contact"].map(
-            (item, index) => (
-              <a
-                onClick={toggleMenu}
-                key={index}
-                className="text-gray-300 font-medium py-2"
-                href={`#${item}`}
-              >
-                {item}
-              </a>
-            )
-          )}
-        </nav>
-
-        <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-          <div className="flex space-x-5">
-            <a target="_blank" href="https://github.com/abdoo-ahmed">
-              <FaGithub className="w-5 h-5 text-gray-300" />
-            </a>
-            <a
-              target="_blank"
-              href="https://www.facebook.com/abd.elrahman.ahmed.271204"
-            >
-              <FaFacebook className="w-5 h-5 text-gray-300" />
-            </a>
-            <a target="_blank" href="https://wa.me/201227955020">
-              <FaWhatsapp className="w-5 h-5 text-gray-300" />
-            </a>
-            <a
-              target="_blank"
-              href="https://www.linkedin.com/in/abdo-ahmed-96532a2ab/"
-            >
-              <FaLinkedin className="w-5 h-5 text-gray-300" />
-            </a>
-          </div>
-
-          <button
-            onClick={() => {
-              toggleMenu();
-              window.scrollTo({
-                top: document.body.scrollHeight,
-                behavior: "smooth",
-              });
-              openContactFrom();
-            }}
-            className=" mt-4 block w-full px-4 py-2 rounded-lg bg-gradient-to-r from-violet-600 to-violet-400 font-bold"
-          >
-            Contact Me
-          </button>
-        </div>
-      </motion.div>
-
-
-
       <AnimatePresence>
-        {ContactFromOpen && (
+        {isMenuOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className="fixed inset-0 bg-black/50 background-blur-sm z-50 flex items-center justify-center p-4 "
+            id="mobile-menu"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.35, ease: "easeInOut" }}
+            className="lg:hidden overflow-hidden"
           >
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0, y: 30 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.8, opacity: 0, y: 30 }}
-              transition={{
-                duration: 0.8,
-                type: "spring",
-                stiffness: 200,
-                damping: 30,
-              }}
-              className="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-md p-6"
-            >
-              <div className="flex justify-between items-center mb-4">
-                <h1 className="text-2xl font-bold text-gray-300">
-                  Get in Touch!
-                </h1>
-                <button>
-                  <FiX
-                    onClick={closeContactFrom}
-                    className="w-5 h-5 text-gray-300 font-extrabold"
-                  />
-                </button>
+            <div className="px-4 pb-6 pt-2 space-y-5">
+              <nav aria-label="Mobile" className="flex flex-col">
+                {navItems.map((item) => (
+                  <a
+                    key={item}
+                    href={`#${item}`}
+                    onClick={() => setIsMenuOpen(false)}
+                    className={`rounded-lg px-3 py-3 font-medium transition-colors ${
+                      active === item ? "bg-violet-600/30 text-white" : "text-gray-300 hover:bg-white/5"
+                    }`}
+                  >
+                    {item}
+                  </a>
+                ))}
+              </nav>
+              <div className="flex items-center justify-between border-t border-white/10 pt-5">
+                <div className="flex gap-5">
+                  {headerSocials.map((s) => {
+                    const Icon = socialIcons[s.id];
+                    return (
+                      <a
+                        key={s.id}
+                        href={s.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={s.label}
+                        className="text-gray-300 hover:text-violet-300"
+                      >
+                        <Icon className="w-5 h-5" />
+                      </a>
+                    );
+                  })}
+                </div>
+                <a href="#Contact" onClick={() => setIsMenuOpen(false)} className="btn-primary !px-5 !py-2 text-sm">
+                  Hire Me
+                </a>
               </div>
-
-
-              <form
-                className="space-y-4"
-                action="https://formspree.io/f/mblzrdew"
-                method="POST"
-              >
-                <div>
-                  <label
-                    htmlFor="name"
-                    className="block text-sm text-gray-300 font-medium mb-1"
-                  >
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Your Name"
-                    required
-                    className="w-full px-4 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-violet-500 bg-gray-700 focus:border-violet-500"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="email"
-                    className="block text-sm text-gray-300 font-medium mb-1"
-                  >
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="Enter your email"
-                    required
-                    className="w-full px-4 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-violet-500 bg-gray-700 focus:border-violet-500"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="message"
-                    className="block text-sm text-gray-300 font-medium mb-1"
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    rows="4"
-                    id="message"
-                    name="message"
-                    placeholder="how can we help you"
-                    required
-                    className="w-full px-4 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-violet-500 bg-gray-700 focus:border-violet-500"
-                  />
-                </div>
-
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  whileHover={{ scale: 1.03 }}
-                  type="submit"
-                  className="w-full px-4 py-2 shadow-md hover:shadow-violet-600/50 rounded-lg bg-gradient-to-r from-violet-600 to-violet-400 text-white font-bold hover:from-violet-700 hover:to-purple-700 transition-colors duration-300"
-                >
-                  Send Message
-                </motion.button>
-              </form>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

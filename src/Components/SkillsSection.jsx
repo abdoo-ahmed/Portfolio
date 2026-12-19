@@ -1,130 +1,80 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import React, { useEffect, useRef } from "react";
-import {
-  FaHtml5,
-  FaCss3Alt,
-  FaJs,
-  FaReact,
-  FaBootstrap,
-  FaGitAlt,
-  FaGithub,
-} from "react-icons/fa";
-import {
-  SiJquery,
-  SiTailwindcss,
-  SiFramer,
-  SiTeamviewer,
-} from "react-icons/si";
+import { useEffect, useRef } from "react";
+import { skillGroups } from "../data/portfolio";
+import { skillIcons } from "./icons";
+import Starfield from "./Starfield";
 
-const skills = [
-  { name: "HTML", icon: <FaHtml5 className="text-orange-500" /> },
-  { name: "CSS", icon: <FaCss3Alt className="text-blue-500" /> },
-  { name: "JavaScript", icon: <FaJs className="text-yellow-400" /> },
-  { name: "jQuery", icon: <SiJquery className="text-blue-300" /> },
-  { name: "Bootstrap", icon: <FaBootstrap className="text-purple-500" /> },
-  { name: "Tailwind", icon: <SiTailwindcss className="text-sky-400" /> },
-  { name: "React", icon: <FaReact className="text-cyan-400" /> },
-  { name: "Git", icon: <FaGitAlt className="text-orange-600" /> },
-  { name: "GitHub", icon: <FaGithub className="text-gray-200" /> },
-  { name: "Teamwork", icon: <SiTeamviewer className="text-green-400" /> },
-];
+gsap.registerPlugin(ScrollTrigger);
 
 const SkillsSection = () => {
-  const titleRef = useRef(null);
   const sectionRef = useRef(null);
-  const skillsRef = useRef([]);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    
-    gsap.fromTo(
-      titleRef.current,
-      { y: 100, opacity: 0 },
-      {
-        opacity: 1,
+    const ctx = gsap.context(() => {
+      gsap.fromTo(".skills-title", { y: 80, opacity: 0 }, {
         y: 0,
+        opacity: 1,
         duration: 1,
         ease: "power3.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 80%",
-          toggleActions: "restart none none reverse",
-        },
-      }
-    );
-
-
-    gsap.fromTo(
-      skillsRef.current,
-      { y: 50, opacity: 0, scale: 0.8 },
-      {
+        scrollTrigger: { trigger: sectionRef.current, start: "top 75%", toggleActions: "play none none reverse" },
+      });
+      gsap.fromTo(".skill-card", { y: 60, opacity: 0 }, {
         y: 0,
         opacity: 1,
-        scale: 1,
         duration: 0.8,
-        stagger: 0.2,
+        stagger: 0.15,
+        ease: "power3.out",
+        scrollTrigger: { trigger: sectionRef.current, start: "top 65%", toggleActions: "play none none reverse" },
+      });
+      gsap.fromTo(".skill-item", { scale: 0.6, opacity: 0 }, {
+        scale: 1,
+        opacity: 1,
+        duration: 0.6,
+        stagger: 0.06,
+        delay: 0.3,
         ease: "back.out(1.7)",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 70%",
-          toggleActions: "play none none reverse",
-        },
-      }
-    );
+        scrollTrigger: { trigger: sectionRef.current, start: "top 65%", toggleActions: "play none none reverse" },
+      });
+    }, sectionRef);
+    return () => ctx.revert();
   }, []);
 
   return (
     <section
       ref={sectionRef}
       id="Skills"
-      className="min-h-screen bg-gradient-to-b from-black to-violet-900 relative overflow-hidden flex flex-col items-center justify-center px-6"
+      className="min-h-screen bg-gradient-to-b from-[#2a1650] via-black to-violet-950 overflow-hidden flex flex-col items-center justify-center px-6 py-28"
     >
-      
-      <h2
-        ref={titleRef}
-        className="relative z-10 text-4xl md:text-6xl font-bold text-transparent bg-clip-text 
-               bg-gradient-to-r from-purple-400 to-pink-300 mb-16 text-center 
-               drop-shadow-[0_0_15px_rgba(147,51,234,0.8)]"
-      >
-        My Skills
-      </h2>
+      <Starfield count={50} />
 
-      <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-10">
-        {skills.map((skill, index) => (
-          <div
-            key={index}
-            ref={(el) => (skillsRef.current[index] = el)}
-            className="flex flex-col items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-full 
-                   bg-gradient-to-br from-purple-800/40 to-violet-500/20 
-                   border border-violet-400/30 shadow-[0_0_25px_rgba(147,51,234,0.5)]
-                   hover:scale-110 hover:shadow-[0_0_35px_rgba(236,72,153,0.8)] 
-                   transition-all duration-500"
-          >
-            <div className="text-4xl mb-2">{skill.icon}</div>
-            <p className="text-sm text-purple-200 font-semibold">
-              {skill.name}
-            </p>
-          </div>
-        ))}
+      <div className="skills-title relative z-10 mb-16 text-center">
+        <span className="eyebrow">What I work with</span>
+        <h2 className="section-title mt-3 drop-shadow-[0_0_15px_rgba(147,51,234,0.6)]">My Skills</h2>
       </div>
 
-      <div className="absolute inset-0 overflow-hidden -z-10">
-        {[...Array(50)].map((_, i) => (
-          <span
-            key={i}
-            className="absolute bg-white rounded-full animate-twinkle"
-            style={{
-              width: `${Math.random() * 3 + 1}px`,
-              height: `${Math.random() * 3 + 1}px`,
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              boxShadow: "0 0 6px rgba(255,255,255,0.8)",
-              animationDuration: `${2 + Math.random() * 3}s`,
-              animationDelay: `${Math.random() * 5}s`,
-            }}
-          ></span>
+      <div className="relative z-10 grid w-full max-w-6xl gap-6 md:grid-cols-3">
+        {skillGroups.map((group) => (
+          <div
+            key={group.title}
+            className="skill-card group rounded-3xl glass p-6 transition-[box-shadow,border-color] duration-500 hover:border-violet-400/40 hover:shadow-[0_0_40px_rgba(147,51,234,0.35)]"
+          >
+            <h3 className="mb-5 font-display text-lg font-bold text-white">{group.title}</h3>
+            <ul className="grid grid-cols-2 gap-3">
+              {group.items.map((name) => {
+                const { Icon, color } = skillIcons[name];
+                return (
+                  <li
+                    key={name}
+                    className="skill-item flex items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.03] px-3 py-3 transition-colors duration-300 hover:border-violet-400/40 hover:bg-violet-500/10"
+                  >
+                    <Icon className={`text-2xl shrink-0 ${color}`} aria-hidden />
+                    <span className="text-sm font-medium text-purple-100">{name}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ))}
       </div>
     </section>

@@ -2,86 +2,89 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
-  cursor: none;
+@layer base {
+  :root {
+    --background: 0 0% 2%;
+    --foreground: 0 0% 98%;
+    --border: 270 30% 30%;
+    --input: 270 20% 20%;
+    --ring: 271 81% 56%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    overflow-x: hidden;
+    margin: 0;
+  }
+
+  ::selection {
+    @apply bg-violet-600 text-white;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-violet-400 ring-offset-2 ring-offset-black;
+  }
 }
 
-body {
-  overflow-x: hidden;
-  font-family: Arial, Helvetica, sans-serif;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  cursor: none;
-  position: relative;
-  background-color: black;
-  color: white;
-}
-
-a,
-button,
-input,
-textarea,
-select {
-  cursor: none;
+/* Hide the native cursor only while the custom cursor is active (fine pointers). */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
 }
 
 section {
   position: relative;
   width: 100%;
-  min-height: 100vh;
-  overflow: hidden;
 }
 
-.panel {
-  width: 100%;
-  height: 100vh;
-}
-
-.pin-spacer {
-  height: 200vh;
-}
-
-@media (max-width: 768px) {
-  html,
-  body,
-  a,
-  button,
-  input,
-  textarea,
-  select {
-    cursor: auto;
-  }
-}
-
-@media (max-width: 640px) {
-  h1 {
-    font-size: 2.5rem !important;
+@layer components {
+  .section-title {
+    @apply text-4xl md:text-6xl font-display font-bold text-center text-transparent bg-clip-text
+      bg-gradient-to-r from-purple-300 via-fuchsia-300 to-pink-300;
   }
 
-  h2 {
-    font-size: 2rem !important;
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-violet-300;
   }
 
-  p {
-    font-size: 1rem !important;
+  .glass {
+    @apply bg-white/[0.04] border border-white/10 backdrop-blur-md;
   }
 
-  .panel-title {
-    font-size: 2rem !important;
+  .chip {
+    @apply inline-flex items-center rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-200;
   }
 
-  .panel-desc {
-    font-size: 1rem !important;
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500
+      px-6 py-3 font-semibold text-white shadow-lg shadow-violet-900/40 transition-all duration-300
+      hover:shadow-[0_0_30px_rgba(139,92,246,0.6)] hover:-translate-y-0.5;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-violet-400/50 bg-violet-600/10
+      px-6 py-3 font-semibold text-white backdrop-blur-md transition-all duration-300
+      hover:bg-violet-600/30 hover:border-violet-300 hover:-translate-y-0.5;
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  body {
-    @apply bg-background text-foreground;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
